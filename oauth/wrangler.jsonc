@@ -1,0 +1,11 @@
+{
+  "name": "seeder-oauth",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-18",
+  "compatibility_flags": ["global_fetch_strictly_public"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": {"enabled": false},
+  "kv_namespaces": [{"binding":"OAUTH_KV","id":"dc549d650e164fa9ab2350080178db65"}],
+  "services": [{"binding":"SEEDER","service":"seeder"}]
+}

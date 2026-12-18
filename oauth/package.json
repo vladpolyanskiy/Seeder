@@ -1,0 +1,17 @@
+{
+  "name": "oauth-build",
+  "version": "1.0.0",
+  "description": "Seeder private ChatGPT OAuth gateway",
+  "scripts": {
+    "build": "esbuild worker.mjs --bundle --format=esm --platform=browser --external:cloudflare:workers --minify --outfile=worker.bundle.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@cloudflare/workers-oauth-provider": "1.5.0",
+    "esbuild": "0.28.2"
+  },
+  "private": true
+}

@@ -1,0 +1,5 @@
+# Seeder private ChatGPT OAuth gateway
+
+Separate Worker: https://seeder-oauth.tuplad.workers.dev/mcp. Native Seeder and Claude endpoint remains https://seeder.tuplad.workers.dev/api/mcp. No password or PAT is embedded in source. Owner authorizes ChatGPT using a dedicated Seeder read/write PAT in the consent form; the maintained Cloudflare OAuth Provider encrypts grant props, applies PKCE, issuer/audience and expiry validation, and uses browser-bound one-use consent. Only OpenAI's stable verified CIMD client and exact redirect URI are allowed. Grant is restricted to an explicit allowlist of project/task tools; no share, invite, or delete tools. Revoke the dedicated PAT in Seeder to immediately stop upstream access. No DCR endpoint.
+
+Build with Node 24, npm ci, npm run build. Deploy *only* to the named gateway using Wrangler and the included configuration (the original app's workflow is separate). Initial deploy used Cloudflare's API with the bundled module and the same KV/service bindings; no preview or observability. Do not expose the native PAT or grant credentials. 
