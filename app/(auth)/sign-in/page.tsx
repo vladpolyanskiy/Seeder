@@ -2,7 +2,6 @@ import { and, eq, gt, isNull } from "drizzle-orm";
 import { redirect } from "next/navigation";
 
 import { SignInPanel } from "@/components/auth/sign-in-panel";
-import { hasRegisteredUser } from "@/lib/auth-bootstrap";
 import { getViewer } from "@/lib/auth-server";
 import { getDb } from "@/lib/db";
 import { invitations } from "@/lib/db/schema";
@@ -51,11 +50,8 @@ export default async function SignInPage({ searchParams }: SignInPageProps) {
 
   const db = getDb();
 
-  // A fresh instance (no registered users) shows the one-time "create owner
-  // account" form. The auth create hook (lib/auth.ts) enforces the same
-  // registered-user and OWNER_EMAIL gates server-side; this just drives the UI.
-  // Once the owner exists, the panel is the normal invite-only sign-in form.
-  const allowFirstOwner = !(await hasRegisteredUser());
+  // This deployment is invite-only from the first account onward.
+  const allowFirstOwner = false;
 
   let invitePreview: { token: string; email: string } | null = null;
 
@@ -83,7 +79,7 @@ export default async function SignInPage({ searchParams }: SignInPageProps) {
     <main className="flex min-h-dvh items-center justify-center px-4 py-8 sm:px-6 lg:px-10">
       <SignInPanel
         hasGoogleAuth={serverEnv.hasGoogleAuth}
-        ownerEmail={serverEnv.ownerEmail}
+        ownerEmail=""
         allowFirstOwner={allowFirstOwner}
         invite={invitePreview}
         systemName={settings.systemName}
