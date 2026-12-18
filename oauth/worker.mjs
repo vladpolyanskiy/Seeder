@@ -55,7 +55,8 @@ const defaultHandler = {async fetch(req,env) {
    const consent=await oauth.beginConsent(auth);
    consent.headers.set("Content-Type","text/html; charset=utf-8");
    consent.headers.set("Cache-Control","no-store");
-   consent.headers.set("Referrer-Policy","no-referrer");
+   // Keep cross-origin referrers suppressed while preserving Origin on same-origin form POSTs.
+   consent.headers.set("Referrer-Policy","same-origin");
    consent.headers.set("Content-Security-Policy","default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'");
    return new Response(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Connect Seeder</title><style>body{font:16px system-ui;max-width:33rem;margin:7vh auto;padding:1.5rem;color:#17212b}input{box-sizing:border-box;width:100%;padding:.75rem}button{padding:.7rem 1.2rem;margin-top:1rem}a{color:#165ea4}</style><h1>Connect Seeder to ChatGPT</h1><p>Client: <strong>${escape(details.clientName)}</strong> (${escape(details.clientDomain||CLIENT)})</p><p>Access is returned to <strong>${escape(details.redirectHost)}</strong>. This grants access to read projects and create or update tasks. Sharing, invitations and deletion are blocked.</p><p>Create a separate Read &amp; Write token in <a href="https://seeder.tuplad.workers.dev/settings/tokens" target="_blank" rel="noopener noreferrer">Seeder API tokens</a>, and paste it here. Do not use your password or your Claude token.</p><form method="post"><input type="hidden" name="handle" value="${escape(consent.handle)}"><label>Seeder API token<input name="pat" type="password" required autocomplete="off" maxlength="160"></label><button name="decision" value="approve">Authorize</button><button name="decision" value="deny" formnovalidate>Deny</button></form></html>`,{headers:consent.headers});
   }
