@@ -22,6 +22,22 @@ function plain(message, status=400) {
 function jsonError(id, message, status=200) {
  return Response.json({jsonrpc:"2.0",id:id??null,error:{code:-32600,message}},{status,headers:{"Cache-Control":"no-store"}});
 }
+// Respond with a fresh document rather than a cross-origin redirect to a form POST.
+// Chrome can block a cross-origin redirect under form-action 'self'. The new
+// document never contains the PAT and only navigates to the verified callback.
+function callbackPage(redirectTo, headers) {
+ const target = new URL(redirectTo);
+ const expected = new URL(CALLBACK);
+ if (target.origin !== expected.origin || target.pathname !== expected.pathname || target.username || target.password) return plain("Invalid callback destination",403);
+ const safe = escape(target.href);
+ headers.delete("Location");
+ headers.set("Content-Type","text/html; charset=utf-8");
+ headers.set("Cache-Control","no-store");
+ headers.set("Referrer-Policy","no-referrer");
+ headers.set("X-Content-Type-Options","nosniff");
+ headers.set("Content-Security-Policy","default-src 'none'; style-src 'unsafe-inline'; form-action 'none'; frame-ancestors 'none'; base-uri 'none'");
+ return new Response(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="0;url=${safe}"><title>Return to ChatGPT</title><style>body{font:16px system-ui;max-width:33rem;margin:7vh auto;padding:1.5rem;color:#17212b}a{display:inline-block;padding:.7rem 1.2rem;background:#165ea4;color:white;border-radius:.5rem;text-decoration:none}</style><h1>Return to ChatGPT</h1><p>If the automatic redirect doesn't open, continue using the button below. Do not submit your Seeder token again.</p><a href="${safe}" rel="noreferrer">Continue to ChatGPT</a></html>`, {status:200,headers});
+}
 function validClient(r) {
  return r.clientId===CLIENT && r.redirectUri===CALLBACK && r.codeChallengeMethod==="S256" && !!r.codeChallenge;
 }
@@ -66,7 +82,7 @@ const defaultHandler = {async fetch(req,env) {
   const handle=String(form.get("handle")||"");
   if(form.get("decision")!=="approve"){
    const denied=await oauth.denyConsent(req,handle);
-   return new Response(null,{status:302,headers:denied.headers});
+   return callbackPage(denied.redirectTo,denied.headers);
   }
   const pat=String(form.get("pat")||"").trim();
   if(!/^seed_pat_[A-Za-z0-9_-]{32,100}$/.test(pat))return plain("Invalid Seeder token. Restart authorization.");
@@ -78,8 +94,7 @@ const defaultHandler = {async fetch(req,env) {
   const identity=JSON.parse(data.result?.content?.[0]?.text||"null");
   if(!identity||identity.role!=="owner"||identity.scope!=="readwrite"||!identity.id)return plain("An owner Read & Write token is required. Restart authorization.",403);
   const {redirectTo}=await oauth.completeAuthorization({request:approved.request,userId:identity.id,metadata:{},scope:[SCOPE],props:{pat},revokeExistingGrants:true});
-  approved.headers.set("Location",redirectTo);
-  return new Response(null,{status:302,headers:approved.headers});
+  return callbackPage(redirectTo,approved.headers);
  } catch {return plain("Authorization failed or expired. Start again from ChatGPT.",400);}
 }};
 export default new OAuthProvider({
