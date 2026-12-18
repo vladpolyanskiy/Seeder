@@ -25,8 +25,8 @@
     {
       "binding": "PM_DB",
       "database_name": "seeder",
-      "database_id": "b9596b56-bb58-41be-bcf1-17e30426ec29",
-      "preview_database_id": "b9596b56-bb58-41be-bcf1-17e30426ec29",
+      "database_id": "969f4c69-73e1-4a14-bddc-9dd63a0b452a",
+      "preview_database_id": "969f4c69-73e1-4a14-bddc-9dd63a0b452a",
       "migrations_dir": "migrations"
     }
   ],
