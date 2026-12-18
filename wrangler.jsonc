@@ -5,8 +5,9 @@
   "compatibility_date": "2026-04-30",
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": true,
+  "preview_urls": false,
   "observability": {
-    "enabled": true
+    "enabled": false
   },
   // No `limits.cpu_ms` here: the Workers Free plan rejects any CPU limit at
   // deploy time (API error 100328), and Workers Paid already defaults to 30s
