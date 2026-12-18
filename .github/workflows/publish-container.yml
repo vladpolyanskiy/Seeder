@@ -18,6 +18,8 @@ env:
 
 jobs:
   publish:
+    # Upstream releases publish upstream images; this personal fork deploys to Workers.
+    if: github.repository == 'danielsyauqi/Seeder'
     runs-on: ubuntu-latest
     permissions:
       contents: read
