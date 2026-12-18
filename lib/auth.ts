@@ -66,11 +66,9 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
     autoSignIn: true,
-    // Sign-up is effectively closed (onboarding is invite-only) — the create
-    // hook below is the real gate. We can't set disableSignUp:true because that
-    // short-circuits the signup route before the hook runs, which would leave a
-    // fresh self-host with no way to create its first owner.
-    disableSignUp: false,
+    // This private deployment provisions its owner through a one-time invite.
+    // Never allow anonymous registration, including on a pristine database.
+    disableSignUp: true,
   },
   socialProviders: googleProvider,
   account: accountLinking,
